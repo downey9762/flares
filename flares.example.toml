@@ -1,0 +1,148 @@
+# flares.toml: flares's settings. Copy this file to <firstmate home>/config/flares.toml
+# (or point FLARES_CONFIG at it) and change what you like. Every line below is the default,
+# so a file with nothing in it, or no file, behaves the same. Panes pick a change up when the
+# file is saved (a path needs a restart). A line the
+# flares does not understand is ignored with a one-line warning in the affected pane.
+#
+# This file is generated from src/lib/configspec.ts: `bin/config example > flares.example.toml`.
+# A new setting is added there, never here (see the README).
+
+[flares]
+# How often Stats, Second mates and Agents look again at Firstmate, Rex and the usage logs (ms). (env FLARES_REFRESH_MS; at least 500)
+refresh_ms = 5000
+# How often the Claude usage logs are re-read for the token figures (ms). (env FLARES_TOKENS_REFRESH_MS; at least 1000)
+tokens_refresh_ms = 30000
+# Clicks closer together than this count as one (ms). (at least 0)
+click_gap_ms = 400
+# How often a running pane checks whether flares.toml changed (ms); 0 checks on every draw. (at least 0)
+reload_check_ms = 1000
+# The locale dates are written in (a BCP 47 tag, e.g. en-US, en-GB).
+locale = "en-US"
+# The locale clock times are written in (en-GB is 24-hour).
+time_locale = "en-GB"
+
+[keys]
+# Quit a pane (ctrl+c always quits as well).
+quit = ["q"]
+# Refresh a pane now.
+refresh = ["r"]
+# Next project (All, then each), in every pane.
+project_next = ["p"]
+# Previous project.
+project_prev = ["P"]
+# Move the selection down.
+move_down = ["j", "down"]
+# Move the selection up.
+move_up = ["k", "up"]
+# Flares pane: open the selected row's report note in Obsidian.
+status_open_report = ["o"]
+# Flares pane: open the full note of the selected row (in the note, the first key closes it; space pages down there). A key is a character, or one of: space, enter, escape, tab, up, down, left, right, pageup, pagedown, home, end.
+full_note = ["d", "space"]
+# Flares pane: show only what is open for you (waiting on you), or everything again.
+status_filter = ["f"]
+# Flares pane: defer the selected ask to a date.
+status_defer = ["s"]
+# Flares pane: keys that set the priority tier, in the order of status.tiers.
+status_tiers = ["1", "2", "3"]
+
+[theme]
+# Panel titles and the selected row (Aura purple).
+accent = "#a277ff"
+# Ordinary text.
+text = "#edecee"
+# Quiet text.
+muted = "#6d6d6d"
+# Panel borders and the selected row's background.
+border = "#616161"
+# Chart grid lines.
+grid = "#2d2d2d"
+# Working sessions (green).
+active = "#9dff65"
+# Good news (cyan).
+success = "#61ffca"
+# Warnings (orange).
+warning = "#ffca85"
+# Errors (red).
+error = "#ff6767"
+# Counts, model names and links (blue).
+info = "#82e2ff"
+# Chart and project colours, in order. (at least 2)
+series = ["#a277ff", "#f694ff", "#61ffca", "#ffca85", "#9dff65", "#82e2ff", "#ff6767", "#edecee"]
+# The strips above and below the panels. (at least 2)
+gradient = ["#a277ff", "#82e2ff", "#f694ff", "#61ffca"]
+
+[paths]
+# The project map. (env FLARES_PROJECT_MAP)
+project_map = "{home}/config/project-map"
+# Where the selected project is kept. (env FLARES_PROJECT_SELECTION)
+project_selection = "{home}/data/flares/project"
+# The Flares pane's Q-numbers, tiers and deferrals. (env FLARES_WAITING_STATE)
+waiting_state = "{home}/data/flares/waiting.json"
+# Firstmate's map of task id to report note (read only). (env FLARES_REPORT_LINKS)
+report_links = "{home}/data/flares/report-links.json"
+# Where task worktrees live: sessions there are workers.
+treehouse = "~/.treehouse"
+
+[stats]
+# First day of the chart, YYYY-MM-DD; empty is the last 30 days. (env FLARES_STATS_SINCE)
+since = ""
+# Days the chart covers when `since` is empty. (2 to 366)
+default_days = 30
+
+[status]
+# How often the pane looks again at Firstmate's records and the workers (ms). (env FLARES_STATUS_REFRESH_MS; at least 1000)
+refresh_ms = 15000
+# Days a finished item stays in the list, today counted. (env FLARES_STATUS_DONE_DAYS; 1 to 60)
+done_days = 2
+# Most finished items listed. (0 to 200)
+max_done = 8
+# Lines of detail text under the table for the selected row (wrapped, not cut); the pane shrinks it, never below 2, when too short. (2 to 20)
+detail_lines = 6
+# Table rows kept before the detail shrinks to make room. (at least 3)
+min_table_rows = 12
+# What the pane shows first (key f switches): everything, or only what is open for you. (one of all, open)
+start_filter = "all"
+# Priority tier names, most important first.
+tiers = ["P1", "P2", "P3"]
+# The tier an ask has until it is set; one of status.tiers.
+default_tier = "P2"
+# Palette role of each tier, in the order of status.tiers.
+tier_colors = ["error", "warning", "muted"]
+# How the table sorts by state, first to last.
+state_order = ["waiting", "progress", "planned", "done"]
+# The Obsidian vault report links open in. (env FLARES_REPORT_VAULT)
+report_vault = "Notes"
+# How long the footer says what a click did (ms). (at least 500)
+flash_ms = 4000
+# Longest a bin/fm-crew-state.sh read may take (ms). (at least 1000)
+crew_state_timeout_ms = 20000
+# Worker states read at once. (1 to 16)
+crew_state_parallel = 4
+# Longest an answer or deferral script may take (ms). (at least 1000)
+answer_timeout_ms = 90000
+# Longest answer sent, in bytes. (at least 100)
+max_answer_bytes = 8192
+# Tallest the answer box's text area grows (rows). (1 to 30)
+input_max_lines = 8
+# The table's columns, left to right, from: q (Q-number), tier (priority), mark (report marker), state, work (the title), project (tag), date. What a row needs from you is shown in the detail under the table, not in a column.
+columns = ["q", "tier", "mark", "state", "work", "project", "date"]
+# Columns dropped, in this order, while the work column has less than work_min_share of the row.
+drop_order = ["date", "project"]
+# The share of the row the work column is to get (0.6 is 60%); low-value columns are dropped until it does. (0.2 to 0.95)
+work_min_share = 0.6
+# The state column: a one-cell icon, or the word (waiting, working, planned, done). (one of icon, word)
+state_style = "icon"
+# Widest Q-number column (cells); it is as wide as the longest shown. (at least 2)
+max_q_width = 6
+# Widest project tag (cells); longer tags are cut with an ellipsis. (at least 2)
+max_tag_width = 4
+# Widest date column (cells). (at least 3)
+max_date_width = 8
+# Narrowest work column before columns are dropped regardless of the share (cells). (at least 6)
+min_what_width = 14
+# Refreshes an ask must be missing before its Q-number is retired. (at least 1)
+gone_after = 3
+# Answer results kept in the pane's state file. (at least 1)
+keep_results = 30
+# Retired Q-numbers kept in the pane's state file. (at least 1)
+keep_gone = 200

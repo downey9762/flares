@@ -1,0 +1,3 @@
+#!/bin/sh
+# Look at Flares' settings: bin/config [path|check|show|get table.key|example]
+exec "$(dirname "$0")/run" config "$@"
