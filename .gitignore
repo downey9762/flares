@@ -1,0 +1,3 @@
+.no-autostart
+node_modules/
+build/

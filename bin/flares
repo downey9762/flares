@@ -1,0 +1,3 @@
+#!/bin/sh
+# The Flares pane. Quit with q; rerun this script to bring it back.
+exec "$(dirname "$0")/run" flares "$@"

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Run a flares program by name (bin/run stats): build/<name>, the binary
+# bin/build compiles, when there is one; otherwise src/<name>.ts under Bun.
+# While Bun is installed, a binary older than any file under src/ is stale and
+# Bun runs the source instead, so a pull takes effect before the next build
+# (bin/build --if-stale refreshes it). It never
+# compiles here, which would stall the pane's start.
+name="$1"
+shift
+dir="$(cd "$(dirname "$0")/.." && pwd)"
+binary="$dir/build/$name"
+BUN="$(command -v bun || echo "$HOME/.bun/bin/bun")"
+if [ -x "$binary" ]; then
+  if [ ! -x "$BUN" ] || [ -z "$(find "$dir/src" -type f -newer "$binary" 2>/dev/null | head -n 1)" ]; then
+    exec "$binary" "$@"
+  fi
+fi
+if [ ! -x "$BUN" ]; then
+  echo "$name: bun is not installed and build/$name is missing"
+  echo "  install bun (brew install oven-sh/bun/bun), or copy in build/ from a machine that ran bin/build (see README)"
+  exit 1
+fi
+exec "$BUN" "$dir/src/$name.ts" "$@"

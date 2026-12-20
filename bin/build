@@ -1,0 +1,46 @@
+#!/bin/sh
+# Compile every program (each src/*.ts) into a standalone binary,
+# build/<name>, that runs without Bun; the bin/ launchers prefer it (bin/run).
+# Extra arguments go to `bun build`, e.g. --target=bun-darwin-x64 for an
+# Intel Mac (see README).
+#
+# --if-stale (first argument) compiles only the programs whose binary is
+# missing or older than any file under src/. Without Bun it only warns that the binaries are stale and exits 0, so
+# the existing build/ keeps working.
+set -eu
+dir="$(cd "$(dirname "$0")/.." && pwd)"
+BUN="$(command -v bun || echo "$HOME/.bun/bin/bun")"
+if_stale=""
+if [ "${1:-}" = --if-stale ]; then if_stale=1; shift; fi
+stale() {
+  [ ! -x "$dir/build/$1" ] || [ -n "$(find "$dir/src" -type f -newer "$dir/build/$1" 2>/dev/null | head -n 1)" ]
+}
+if [ -n "$if_stale" ]; then
+  any=""
+  for src in "$dir"/src/*.ts; do
+    if stale "$(basename "$src" .ts)"; then any=1; break; fi
+  done
+  [ -n "$any" ] || exit 0
+  if [ ! -x "$BUN" ] && [ -d "$dir/build" ]; then
+    echo "build: bun is not installed; the binaries in build/ may be stale (older than src/)"
+    exit 0
+  fi
+fi
+if [ ! -x "$BUN" ]; then
+  echo "build: bun is not installed (brew install oven-sh/bun/bun)"
+  exit 1
+fi
+mkdir -p "$dir/build"
+# Bun leaves a .*.bun-build scratch copy of itself in the working directory for
+# each compile, so compile from build/ and sweep them up after.
+cd "$dir/build"
+for src in "$dir"/src/*.ts; do
+  name="$(basename "$src" .ts)"
+  [ -z "$if_stale" ] || stale "$name" || continue
+  # Compile beside the binary and move it into place, so a pane running the
+  # old binary keeps running it.
+  "$BUN" build --compile "$@" "$src" --outfile ".$name.tmp" >/dev/null
+  mv -f ".$name.tmp" "$name"
+  echo "built build/$name"
+done
+rm -f .*.bun-build
